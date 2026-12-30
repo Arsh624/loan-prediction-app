@@ -1,33 +1,20 @@
-# Loan Prediction App | Loan Sphere
+# Loan Sphere | Mortgage Approval API
 
-This API predicts whether a US lender would approve a mortgage application, and it tells you why. It learned from 1.75 million real applications that lenders reported to the government under the Home Mortgage Disclosure Act (HMDA).
+[![Tests](https://github.com/Arsh624/loan-prediction-app/actions/workflows/tests.yml/badge.svg?branch=main)](https://github.com/Arsh624/loan-prediction-app/actions/workflows/tests.yml)
 
-## Results
+**Would a US lender approve this mortgage, and why?** Send the loan details and get a decision, a probability and the three factors that mattered most.
 
-The model trained on 2022 and 2023 loans. I tuned it on 2024 and tested it once on 788,386 loans from 2025.
+The model learned from 1.75 million real applications that lenders reported under the Home Mortgage Disclosure Act (HMDA). I then tested it on 788,386 loans from 2025, a year it had never seen.
 
-| Test on 2025 loans | Result |
-|---|---|
-| AUC | 0.826 |
-| AUC when property value is left blank | 0.816 |
-| AUC using only debt to income | 0.677 |
-| Approved loans it gets right | 91% |
-| Denied loans it gets right | 54% |
+| AUC on 2025 loans | Approved loans it gets right | Denied loans it gets right |
+|:---:|:---:|:---:|
+| **0.826** | **91%** | **54%** |
 
-The probabilities are honest too. When the model says 80 to 90%, lenders approved 86% of those loans.
+[Try it](#try-it) | [How it works](#how-it-works) | [Results](#results) | [Fairness](#fairness) | [Train it yourself](#train-it-yourself)
 
-Full numbers are in [reports/evaluation.json](reports/evaluation.json).
+## Try it
 
-## How it works
-
-1. You send the loan details to the API.
-2. The API estimates the monthly payment and works out debt to income, loan to income and loan to value.
-3. An XGBoost model returns the chance of approval.
-4. The API returns a decision with the three factors that mattered most.
-
-Training and the API share one file for feature code, so both always use the same units. The model also follows rules that match common sense. Raising your income never lowers your score, and adding debt never raises it. That rule cost 0.006 AUC and it was worth it.
-
-## Run it locally
+You need Python 3.12 or newer.
 
 ```bash
 git clone https://github.com/Arsh624/loan-prediction-app.git
@@ -38,46 +25,22 @@ pip install -r requirements.txt
 python app.py
 ```
 
-Use Python 3.12 or newer. On Windows, activate with `venv\Scripts\activate`.
-
-With Docker
+On Windows, activate with `venv\Scripts\activate`. If you prefer Docker, run this instead.
 
 ```bash
 docker build -t loan-predictor-app -f dockerfile .
 docker run -p 8080:8080 loan-predictor-app
 ```
 
-## API
+Then open a second terminal and ask about a loan.
 
-```
-POST /predict
-Content-Type: application/json
-
-{
-  "loan_amount": 300000,
-  "loan_term": 30,
-  "income": 9000,
-  "monthly_debt": 500,
-  "property_value": 400000,
-  "occupancy_type": "Principal Residence",
-  "loan_purpose": "Home Purchase",
-  "state": "CO"
-}
+```bash
+curl http://localhost:8080/predict \
+  -H "Content-Type: application/json" \
+  -d '{"loan_amount": 300000, "loan_term": 30, "income": 9000, "monthly_debt": 500, "property_value": 400000, "occupancy_type": "Principal Residence", "loan_purpose": "Home Purchase", "state": "CO"}'
 ```
 
-| Field | What to send |
-|---|---|
-| `loan_amount` | Dollars |
-| `loan_term` | Years |
-| `income` | Dollars per month before tax |
-| `monthly_debt` | Dollars per month, without the new loan payment or a mortgage you are refinancing |
-| `occupancy_type` | `Principal Residence`, `Second Residence` or `Investment Property` |
-| `loan_purpose` | `Home Purchase`, `Refinancing`, `Home Improvement` or `Other` |
-| `state` | Two letter code, including DC |
-| `property_value` | Optional, in dollars |
-| `interest_rate` | Optional yearly percent, 6.625 if you leave it out |
-
-The response
+You get this back.
 
 ```json
 {
@@ -104,11 +67,56 @@ The response
 }
 ```
 
-If a field is wrong, you get a 400 that names the field and the values it accepts.
+Now drop `income` to 2500. The same loan gets rejected, and the top reason tells you that debt payments would take 97% of income.
+
+## How it works
+
+```mermaid
+flowchart LR
+    A[Loan details] --> B[Check every field]
+    B --> C[Estimate payment<br/>and debt ratios]
+    C --> D[XGBoost model]
+    D --> E[Probability]
+    D --> F[Top 3 reasons]
+    E --> G[Decision]
+```
+
+Three choices shaped this project.
+
+**One file for features.** Training and the API both use `features.py`, so income, loan term and debt always arrive in the units the model learned from.
+
+**Rules that match common sense.** Raising your income never lowers your score, and adding debt never raises it. The model has to follow this, and it cost only 0.006 AUC.
+
+**Testing on the future.** Random splits make a model look better than it is. I trained on 2022 and 2023, tuned on 2024 and kept 2025 for one final test.
+
+## Results
+
+| Model | AUC on 2025 loans |
+|---|---|
+| Debt to income alone | 0.677 |
+| This model without property value | 0.816 |
+| **This model** | **0.826** |
+
+You can trust the probabilities as well. This table groups the 2025 loans by predicted chance and compares each group with what lenders really did.
+
+| Predicted chance | Loans | Average prediction | Really approved |
+|---|---|---|---|
+| 0 to 10% | 22,400 | 4% | 5% |
+| 10 to 20% | 7,735 | 14% | 14% |
+| 20 to 30% | 6,264 | 25% | 27% |
+| 30 to 40% | 8,306 | 35% | 37% |
+| 40 to 50% | 12,246 | 45% | 48% |
+| 50 to 60% | 19,975 | 55% | 60% |
+| 60 to 70% | 29,363 | 66% | 68% |
+| 70 to 80% | 74,108 | 76% | 76% |
+| 80 to 90% | 174,398 | 85% | 86% |
+| 90 to 100% | 433,591 | 95% | 95% |
+
+The full report lives in [reports/evaluation.json](reports/evaluation.json).
 
 ## Fairness
 
-The model never sees race, ethnicity or sex. I still checked how it treats each group on the 2025 loans, because leaving a column out does not make a model fair.
+The model never sees race, ethnicity or sex. Leaving those columns out does not make a model fair, so I measured how it treats each group.
 
 | Group | Lenders approved | Model approves | Ratio to White applicants |
 |---|---|---|---|
@@ -120,11 +128,37 @@ The model never sees race, ethnicity or sex. I still checked how it treats each 
 
 Every group stays above the 0.80 ratio that reviewers often use as a warning line. A gap remains, though. Black applicants whose loans were approved get a wrong rejection 14% of the time, compared with 9% for White applicants. The model learned from past lending decisions, so it carries their patterns.
 
-## Limits
+## API reference
 
-HMDA does not publish credit scores, and lenders rely on them heavily. That caps how accurate this model can get. It covers site built homes with one to four units, and it leaves out business loans, reverse mortgages and lines of credit. I dropped applications with missing income, debt or property value.
+```
+POST /predict
+Content-Type: application/json
 
-This is a learning project. Do not use it to make real lending decisions.
+{
+  "loan_amount": 300000,
+  "loan_term": 30,
+  "income": 9000,
+  "monthly_debt": 500,
+  "property_value": 400000,
+  "occupancy_type": "Principal Residence",
+  "loan_purpose": "Home Purchase",
+  "state": "CO"
+}
+```
+
+| Field | Required | What to send |
+|---|:---:|---|
+| `loan_amount` | Yes | Dollars |
+| `loan_term` | Yes | Years |
+| `income` | Yes | Dollars per month before tax |
+| `monthly_debt` | Yes | Dollars per month. Leave out the new loan payment and any mortgage you are refinancing |
+| `occupancy_type` | Yes | `Principal Residence`, `Second Residence` or `Investment Property` |
+| `loan_purpose` | Yes | `Home Purchase`, `Refinancing`, `Home Improvement` or `Other` |
+| `state` | Yes | Two letter code, including DC |
+| `property_value` | No | Dollars. Sending it makes the prediction sharper |
+| `interest_rate` | No | Yearly percent. The API uses 6.625 if you leave it out |
+
+If a field is wrong, you get a 400 that names the field and the values it accepts.
 
 ## Train it yourself
 
@@ -136,9 +170,26 @@ python training/evaluate.py
 pytest
 ```
 
-The download takes a 15% sample from every state and DC for 2022 to 2025. It streams several gigabytes and keeps about 60 MB.
+The download takes a 15% sample from every state and DC for 2022 to 2025. It streams several gigabytes and keeps about 60 MB. Training took about a minute on four cores.
 
-## Tech stack
+## Project layout
+
+| Path | What it does |
+|---|---|
+| `app.py` | Flask API |
+| `features.py` | Feature code shared by training and the API |
+| `training/` | Download, cleaning, training and evaluation |
+| `model/` | Trained model and its settings |
+| `reports/` | Results on the 2025 loans |
+| `tests/` | Tests that GitHub Actions runs on every push |
+
+## Limits
+
+HMDA does not publish credit scores, and lenders rely on them heavily. That caps how accurate this model can get. It covers site built homes with one to four units, and it leaves out business loans, reverse mortgages and lines of credit. I dropped applications with missing income, debt or property value.
+
+This is a learning project. Do not use it to make real lending decisions.
+
+## Built with
 
 Python, Flask, XGBoost, pandas, scikit-learn, Docker, GitHub Actions and Google Cloud Run. The React frontend runs on Vercel.
 
