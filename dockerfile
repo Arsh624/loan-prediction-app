@@ -1,17 +1,13 @@
-# Use a lightweight Python base image
-FROM python:3.10-slim
+FROM python:3.13-slim
 
-# Set working directory inside the container
 WORKDIR /app
 
-# Copy all files from your local project folder into the container
-COPY . .
-
-# Install Python dependencies
+COPY requirements.txt .
 RUN pip install --no-cache-dir -r requirements.txt
 
-# Expose port 8080 (required by Cloud Run)
+COPY app.py features.py ./
+COPY model ./model
+
 EXPOSE 8080
 
-# Run the Flask app
-CMD ["python", "app.py"]
+CMD ["gunicorn", "--bind", "0.0.0.0:8080", "--threads", "8", "app:app"]
