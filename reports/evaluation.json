@@ -1,0 +1,170 @@
+{
+  "test_year": 2025,
+  "test_loans": 788386,
+  "actual_approval_rate": 0.8417,
+  "model": {
+    "auc": 0.8257,
+    "brier": 0.0933,
+    "balanced_accuracy": 0.7234,
+    "approved_loans_caught": 0.9085,
+    "denied_loans_caught": 0.5383
+  },
+  "model_without_property_value": {
+    "auc": 0.8155,
+    "brier": 0.0956,
+    "balanced_accuracy": 0.7084,
+    "approved_loans_caught": 0.9149,
+    "denied_loans_caught": 0.5019
+  },
+  "dti_only_baseline_auc": 0.6774,
+  "calibration": [
+    {
+      "band": "0 to 10%",
+      "loans": 22400,
+      "predicted": 0.045,
+      "actual": 0.046
+    },
+    {
+      "band": "10 to 20%",
+      "loans": 7735,
+      "predicted": 0.142,
+      "actual": 0.145
+    },
+    {
+      "band": "20 to 30%",
+      "loans": 6264,
+      "predicted": 0.253,
+      "actual": 0.267
+    },
+    {
+      "band": "30 to 40%",
+      "loans": 8306,
+      "predicted": 0.352,
+      "actual": 0.374
+    },
+    {
+      "band": "40 to 50%",
+      "loans": 12246,
+      "predicted": 0.454,
+      "actual": 0.477
+    },
+    {
+      "band": "50 to 60%",
+      "loans": 19975,
+      "predicted": 0.552,
+      "actual": 0.599
+    },
+    {
+      "band": "60 to 70%",
+      "loans": 29363,
+      "predicted": 0.656,
+      "actual": 0.683
+    },
+    {
+      "band": "70 to 80%",
+      "loans": 74108,
+      "predicted": 0.758,
+      "actual": 0.764
+    },
+    {
+      "band": "80 to 90%",
+      "loans": 174398,
+      "predicted": 0.854,
+      "actual": 0.857
+    },
+    {
+      "band": "90 to 100%",
+      "loans": 433591,
+      "predicted": 0.949,
+      "actual": 0.952
+    }
+  ],
+  "fairness": {
+    "race": [
+      {
+        "group": "White",
+        "loans": 524369,
+        "actual_approval_rate": 0.863,
+        "model_approval_rate": 0.852,
+        "approved_loans_caught": 0.912,
+        "impact_ratio": 1.0
+      },
+      {
+        "group": "Asian",
+        "loans": 51682,
+        "actual_approval_rate": 0.864,
+        "model_approval_rate": 0.89,
+        "approved_loans_caught": 0.952,
+        "impact_ratio": 1.045
+      },
+      {
+        "group": "Black or African American",
+        "loans": 66799,
+        "actual_approval_rate": 0.735,
+        "model_approval_rate": 0.742,
+        "approved_loans_caught": 0.856,
+        "impact_ratio": 0.871
+      },
+      {
+        "group": "American Indian or Alaska Native",
+        "loans": 5473,
+        "actual_approval_rate": 0.77,
+        "model_approval_rate": 0.784,
+        "approved_loans_caught": 0.892,
+        "impact_ratio": 0.92
+      },
+      {
+        "group": "Native Hawaiian or Other Pacific Islander",
+        "loans": 1591,
+        "actual_approval_rate": 0.759,
+        "model_approval_rate": 0.776,
+        "approved_loans_caught": 0.886,
+        "impact_ratio": 0.911
+      }
+    ],
+    "ethnicity": [
+      {
+        "group": "Not Hispanic or Latino",
+        "loans": 564399,
+        "actual_approval_rate": 0.855,
+        "model_approval_rate": 0.846,
+        "approved_loans_caught": 0.91,
+        "impact_ratio": 1.0
+      },
+      {
+        "group": "Hispanic or Latino",
+        "loans": 96970,
+        "actual_approval_rate": 0.805,
+        "model_approval_rate": 0.82,
+        "approved_loans_caught": 0.909,
+        "impact_ratio": 0.969
+      }
+    ],
+    "sex": [
+      {
+        "group": "Male",
+        "loans": 270834,
+        "actual_approval_rate": 0.828,
+        "model_approval_rate": 0.824,
+        "approved_loans_caught": 0.9,
+        "impact_ratio": 1.0
+      },
+      {
+        "group": "Female",
+        "loans": 176919,
+        "actual_approval_rate": 0.812,
+        "model_approval_rate": 0.799,
+        "approved_loans_caught": 0.887,
+        "impact_ratio": 0.97
+      },
+      {
+        "group": "Joint",
+        "loans": 293405,
+        "actual_approval_rate": 0.885,
+        "model_approval_rate": 0.885,
+        "approved_loans_caught": 0.932,
+        "impact_ratio": 1.074
+      }
+    ]
+  }
+}
