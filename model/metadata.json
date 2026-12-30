@@ -1,0 +1,10 @@
+{
+  "threshold": 0.74,
+  "default_interest_rate": 6.625,
+  "train_years": [
+    2022,
+    2023
+  ],
+  "validation_year": 2024,
+  "training_loans": 1752325
+}
