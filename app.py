@@ -54,6 +54,7 @@ def predict():
         income = float(data["income"])               # monthly income
         monthly_debt = float(data["monthly_debt"])   # monthly debt
         dti = (monthly_debt / income) * 100
+        annual_income_thousands = income * 12 / 1000  # HMDA reports income this way
 
         # Map dropdown strings to numeric codes
         occupancy_type = occupancy_mapping.get(data["occupancy_type"], 1)
@@ -63,7 +64,7 @@ def predict():
         input_df = pd.DataFrame([{
             "loan_amount": loan_amount,
             "loan_term": loan_term_months,
-            "income": income,
+            "income": annual_income_thousands,
             "debt_to_income_ratio": dti,
             "occupancy_type": occupancy_type,
             "loan_purpose": loan_purpose,

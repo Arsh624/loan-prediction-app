@@ -89,14 +89,20 @@ Content-Type: application/json
 
 {
   "loan_amount": 150000,
-  "loan_term": 360,
-  "income": 100,
-  "monthly_debt": 5,
-  "occupancy_type": 1,
-  "loan_purpose": 1,
+  "loan_term": 30,
+  "income": 8000,
+  "monthly_debt": 2000,
+  "occupancy_type": "Principal Residence",
+  "loan_purpose": "Home Purchase",
   "state": "CA"
 }
 ```
+
+- `loan_term` is in years
+- `income` and `monthly_debt` are monthly amounts in dollars
+- `occupancy_type` is `Principal Residence`, `Investment Property` or `Second Residence`
+- `loan_purpose` is `Home Purchase`, `Refinancing`, `Home Improvement` or `Other`
+- `state` is a two letter abbreviation
 
 ---
 
